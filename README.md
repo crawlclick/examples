@@ -1,5 +1,8 @@
 # CrawlClick examples
 
+[![CI](https://github.com/crawlclick/examples/actions/workflows/ci.yml/badge.svg)](https://github.com/crawlclick/examples/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/crawlclick/examples)](LICENSE)
+
 Runnable examples of every way a developer integrates with [CrawlClick](https://www.crawlclick.com/),
 the ad network for AI search. Each folder stands alone, has its own README and runs its tests
 without a network.
@@ -44,6 +47,14 @@ Node 22 or later.
   [crawlclick-python](https://github.com/crawlclick/crawlclick-python) ·
   [crawlclick-cli](https://github.com/crawlclick/crawlclick-cli)
 - Data: [crawler-registry](https://github.com/crawlclick/crawler-registry)
+
+## Releasing
+
+1. Record changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+2. To release, rename that section to `## [X.Y.Z] - YYYY-MM-DD` and merge it.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
 
 ## License
 
