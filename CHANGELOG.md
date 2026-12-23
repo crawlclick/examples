@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `publisher-site`: a malformed percent-encoded path now gets a 400 instead of stopping the server,
+  and the path check compares against `public/` with a directory separator.
+- `advertiser-landing`: a cookie with malformed percent-encoding is ignored instead of failing the
+  request.
+
 ### Added
 
 - `publisher-site`: a static publisher site set up for the CrawlClick edge, with a TXT-record check

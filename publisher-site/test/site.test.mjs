@@ -148,3 +148,27 @@ test('TXT helpers', () => {
   assert.throws(() => expectedValue('short'));
   assert.equal(unquote('"abc" "def"'), 'abcdef');
 });
+
+test('malformed percent-encoding is a 400, not a crash', async () => {
+  for (const path of ['/%', '/%E0%A4%A', '/articles/%zz']) {
+    const res = await fetch(base + path);
+    assert.equal(res.status, 400, path);
+  }
+  // the server is still up
+  assert.equal((await fetch(`${base}/`)).status, 200);
+});
+
+test('paths outside public/ are never served', async () => {
+  const { fileFor } = await import('../server.mjs');
+  assert.equal(fileFor('/../server.mjs'), null);
+  assert.equal(fileFor('/%2e%2e/server.mjs'), null);
+  assert.equal(fileFor('/..%2fserver.mjs'), null);
+  // a sibling directory whose name starts with "public" must not match
+  assert.equal(fileFor('/../public-other/x.html'), null);
+  assert.equal(fileFor('/a%00b'), null);
+  assert.ok(fileFor('/about').endsWith('about'));
+  for (const path of ['/%2e%2e/server.mjs', '/..%2fpackage.json']) {
+    const res = await fetch(base + path);
+    assert.equal(res.status, 404, path);
+  }
+});

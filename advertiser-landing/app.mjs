@@ -19,11 +19,17 @@ import { captureClickId, isClickId } from '@crawlclick/sdk/conversions';
 const COOKIE = 'cc_click';
 const ATTRIBUTION_DAYS = 30; // your own attribution window
 
-function cookies(req) {
+export function cookies(req) {
   const out = {};
   for (const part of (req.headers.cookie ?? '').split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i <= 0) continue;
+    const raw = part.slice(i + 1).trim();
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(raw);
+    } catch {
+      // Malformed percent-encoding: ignore this cookie rather than fail the request.
+    }
   }
   return out;
 }

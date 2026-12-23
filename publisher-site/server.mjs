@@ -14,7 +14,7 @@
 //   `private, no-store` by the Worker, not by you (https://docs.crawlclick.com/publishers/headers/).
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('./public/', import.meta.url)));
@@ -28,12 +28,18 @@ const TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-/** Map a URL path to a file under ROOT, or null if it escapes ROOT. */
-function fileFor(pathname) {
+/**
+ * Map a URL path to a file under ROOT, or null if it escapes ROOT.
+ * Throws URIError for a malformed percent-encoding.
+ */
+export function fileFor(pathname) {
   let path = decodeURIComponent(pathname);
+  if (path.includes('\0')) return null;
   if (path.endsWith('/')) path += 'index.html';
-  const full = normalize(join(ROOT, path));
-  return full.startsWith(ROOT) ? full : null;
+  const full = resolve(join(ROOT, path));
+  const rel = relative(ROOT, full);
+  if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return null;
+  return full;
 }
 
 async function readIfFile(path) {
@@ -52,7 +58,14 @@ export function createSite() {
       return;
     }
     const url = new URL(req.url ?? '/', 'http://localhost');
-    let path = fileFor(url.pathname);
+    let path;
+    try {
+      path = fileFor(url.pathname);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }).end('Bad request\n');
+      return;
+    }
     let body = path && (await readIfFile(path));
     // Clean URLs: /articles/x serves /articles/x.html.
     if (!body && path && !extname(path)) {

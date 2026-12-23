@@ -104,3 +104,15 @@ test('Secure is added behind an HTTPS proxy', async () => {
     site.close();
   }
 });
+
+test('a malformed cookie value does not break the request', async () => {
+  const { cookies } = await import('../app.mjs');
+  assert.deepEqual(cookies({ headers: { cookie: 'a=%E0%A4%A; cc_click=abc' } }), { cc_click: 'abc' });
+  const app = await start({});
+  try {
+    const res = await fetch(`${app.base}/order`, { method: 'POST', headers: { cookie: 'bad=%; cc_click=%zz' } });
+    assert.ok(res.status < 500, `status ${res.status}`);
+  } finally {
+    app.close();
+  }
+});
