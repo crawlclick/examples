@@ -39,10 +39,20 @@ test('parses combined logs including IPv4 and quoted user agents', () => {
 test('audits fixture offline and separates verified, refuted and unclaimed traffic', async () => {
   const text = await readFile(fixture, 'utf8');
   const report = await auditLines(text.split(/\r?\n/).filter(Boolean), { fetch: offlineFetch });
-  assert.deepEqual(report.summary, { parsed: 3, malformed: 1, claimed: 2 });
+  assert.deepEqual(report.summary, { parsed: 4, malformed: 1, claimed: 2 });
   assert.deepEqual(report.agents, [{
     agent: 'examplebot', hits: 2, ip_range: 1, refuted: 1, 'no-evidence': 0,
   }]);
+});
+
+test('parses nginx dash requests without inventing a method or path', () => {
+  assert.deepEqual(parseCombinedLine('203.0.113.10 - - [15/Dec/2026:10:00:00 +0000] "-" 400 0 "-" "-"'), {
+    ip: '203.0.113.10', timestamp: '15/Dec/2026:10:00:00 +0000',
+    method: null, path: null, userAgent: '-',
+  });
+  for (const request of ['', 'GET /', 'garbage', '- extra']) {
+    assert.equal(parseCombinedLine(`203.0.113.10 - - [15/Dec/2026:10:00:00 +0000] "${request}" 400 0 "-" "-"`), null);
+  }
 });
 
 test('an injected registry skips the remote registry download', async () => {

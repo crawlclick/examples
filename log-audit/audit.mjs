@@ -9,9 +9,9 @@ import { checkIp, loadRanges, loadRegistry, parseRegistry } from '@crawlclick/sd
  * the User-Agent is the final quoted field (after the optional Referer).
  */
 export function parseCombinedLine(line) {
-  const match = /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"(\S+)\s+(.+?)\s+HTTP\/\d(?:\.\d)?"\s+\d{3}\s+\S+\s+"(?:[^"\\]|\\.)*"\s+"((?:[^"\\]|\\.)*)"\s*$/.exec(line);
+  const match = /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"(?:-|(\S+)\s+(.+?)\s+HTTP\/\d(?:\.\d)?)"\s+\d{3}\s+\S+\s+"(?:[^"\\]|\\.)*"\s+"((?:[^"\\]|\\.)*)"\s*$/.exec(line);
   if (!match) return null;
-  return { ip: match[1], timestamp: match[2], method: match[3], path: match[4], userAgent: match[5].replaceAll('\\"', '"').replaceAll('\\\\', '\\') };
+  return { ip: match[1], timestamp: match[2], method: match[3] ?? null, path: match[4] ?? null, userAgent: match[5].replaceAll('\\"', '"').replaceAll('\\\\', '\\') };
 }
 
 export async function auditLines(lines, { fetch: fetchImpl = globalThis.fetch, onError, registry: providedRegistry } = {}) {
