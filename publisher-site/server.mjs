@@ -15,7 +15,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('./public/', import.meta.url)));
 
@@ -74,9 +74,9 @@ export function createSite() {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 4321);
-  createSite().listen(port, () => {
-    console.log(`Field Notes Weekly origin on http://localhost:${port}/`);
+  const site = createSite().listen(port, () => {
+    console.log(`Field Notes Weekly origin on http://localhost:${site.address().port}/`);
   });
 }

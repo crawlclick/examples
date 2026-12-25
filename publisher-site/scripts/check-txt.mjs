@@ -12,6 +12,8 @@
 //
 // The challenge is shown once by the console. Read it from the environment; never commit it.
 
+import { pathToFileURL } from 'node:url';
+
 export const RESOLVER = 'https://cloudflare-dns.com/dns-query';
 export const PREFIX = 'crawlclick-site-verification=';
 
@@ -70,7 +72,7 @@ export async function checkTxt({ host, challenge, fetch: fetchImpl = fetch }) {
   return { name, expected, answers, matches: answers.includes(expected) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const host = process.argv[2];
   const challenge = process.env.CRAWLCLICK_SITE_CHALLENGE ?? '';
   if (!host || !challenge) {

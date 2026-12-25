@@ -10,12 +10,17 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         example: [publisher-site, advertiser-landing, partner-chat, log-audit]
         node: [22, 24]
+        os: [ubuntu-latest]
+        include:
+          - example: publisher-site
+            node: 24
+            os: windows-latest
     defaults:
       run:
         working-directory: ${{ matrix.example }}
