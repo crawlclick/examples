@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { createSite } from '../server.mjs';
@@ -48,7 +49,7 @@ test('missing pages are a real 404, which makes the Worker fall back to the orig
 
 test('robots.txt allows everyone and llms.txt lists every article', async () => {
   const robots = await (await fetch(`${base}/robots.txt`)).text();
-  assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
+  assert.match(robots, /^User-agent: \*\r?\nAllow: \/$/m);
   assert.doesNotMatch(robots, /^Disallow: \/\s*$/m);
   const llms = await (await fetch(`${base}/llms.txt`)).text();
   assert.match(llms, /^# Field Notes Weekly/);
@@ -188,7 +189,7 @@ test('invalid TXT host input fails before contacting the resolver', async () => 
 
 test('TXT CLI reports an invalid host without a traceback or DNS request', () => {
   const result = spawnSync(process.execPath, [
-    new URL('../scripts/check-txt.mjs', import.meta.url).pathname, 'not a host',
+    fileURLToPath(new URL('../scripts/check-txt.mjs', import.meta.url)), 'not a host',
   ], { encoding: 'utf8', env: { ...process.env, CRAWLCLICK_SITE_CHALLENGE: 'ab'.repeat(32) } });
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');

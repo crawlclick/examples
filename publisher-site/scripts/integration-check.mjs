@@ -16,6 +16,8 @@
 // ranges, so the proxy treats the GPTBot probe as unverified: it relays your page unchanged and
 // bills nothing. `X-Crawlclick: served` means "went through the proxy", not "verified".
 
+import { pathToFileURL } from 'node:url';
+
 export const CRAWLER_UA = 'GPTBot/1.2 (+https://openai.com/gptbot)';
 export const HUMAN_UA = 'Mozilla/5.0 (crawlclick integration check)';
 export const ACCEPT = 'text/html,application/xhtml+xml';
@@ -77,7 +79,7 @@ export async function integrationCheck({ host, path = '/', fetch: fetchImpl = fe
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [host, path = '/'] = process.argv.slice(2);
   if (!host) {
     console.error('usage: node scripts/integration-check.mjs <host> [/path]');
